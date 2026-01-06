@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ma.emsi.carservicehub.controllers.ClientController">
+
+    <!-- Titre -->
+    <top>
+        <Label text="Gestion des clients"
+               style="-fx-font-size: 18px; -fx-padding: 10;" />
+    </top>
+
+    <!-- Tableau des clients -->
+    <center>
+        <TableView fx:id="tableClients">
+            <columns>
+                <TableColumn fx:id="colId" text="ID" />
+                <TableColumn fx:id="colNom" text="Nom" />
+                <TableColumn fx:id="colPrenom" text="Prénom" />
+                <TableColumn fx:id="colTelephone" text="Téléphone" />
+                <TableColumn fx:id="colEmail" text="Email" />
+            </columns>
+        </TableView>
+    </center>
+
+    <!-- Bouton -->
+    <bottom>
+        <Button text="Ajouter un client"
+                onAction="#ajouterClient"
+                style="-fx-padding: 10;" />
+    </bottom>
+
+</BorderPane>
