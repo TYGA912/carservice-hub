@@ -46,8 +46,34 @@ public class Client {
         return vehicules;
     }
 
+    // === SETTERS ===
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
+    public void setTelephone(String telephone) {
+        this.telephone = telephone;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
     // Méthode métier
     public void ajouterVehicule(Vehicule vehicule) {
         vehicules.add(vehicule);
+    }
+
+    @Override
+    public String toString() {
+        return nom + " " + prenom;
     }
 }

@@ -4,21 +4,18 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import ma.emsi.carservicehub.utils.SceneManager;
 
 public class CarServiceApplication extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-
-        FXMLLoader loader = new FXMLLoader(
-                CarServiceApplication.class.getResource(
-                        "/ma.emsi.carservicehub/voiture-view.fxml"
-                )
-        );
-
-        Scene scene = new Scene(loader.load(), 600, 400);
-        stage.setTitle("CarService Hub");
-        stage.setScene(scene);
+        // Initialiser le SceneManager avec le stage principal
+        SceneManager.getInstance().setPrimaryStage(stage);
+        
+        // Naviguer vers la page d'accueil
+        SceneManager.getInstance().navigateTo("accueil");
+        
         stage.show();
     }
 

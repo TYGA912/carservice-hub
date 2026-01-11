@@ -29,4 +29,26 @@ public class Piece {
     public int getQuantiteStock() {
         return quantiteStock;
     }
+
+    // === SETTERS ===
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public void setPrixUnitaire(double prixUnitaire) {
+        this.prixUnitaire = prixUnitaire;
+    }
+
+    public void setQuantiteStock(int quantiteStock) {
+        this.quantiteStock = quantiteStock;
+    }
+
+    @Override
+    public String toString() {
+        return nom + " (" + prixUnitaire + " DH)";
+    }
 }

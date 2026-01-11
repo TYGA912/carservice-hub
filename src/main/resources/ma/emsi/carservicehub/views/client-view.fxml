@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ma.emsi.carservicehub.controllers.ClientController"
+            style="-fx-background-color: #f5f5f5;">
+
+    <!-- Header avec titre et bouton retour -->
+    <top>
+        <VBox style="-fx-background-color: #3498db; -fx-padding: 20;">
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <Button text="← Retour" onAction="#retourAccueil"
+                        style="-fx-background-color: white; -fx-text-fill: #3498db; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                <Label text="👥 Gestion des Clients" style="-fx-text-fill: white;">
+                    <font>
+                        <Font size="24" name="System Bold"/>
+                    </font>
+                </Label>
+            </HBox>
+        </VBox>
+    </top>
+
+    <!-- Centre - Contenu principal -->
+    <center>
+        <HBox spacing="20">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <!-- Partie gauche - Liste des clients -->
+            <VBox spacing="15" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label text="Liste des Clients" style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+                <!-- Barre de recherche -->
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <TextField fx:id="searchField" promptText="🔍 Rechercher un client..."
+                               prefWidth="300" style="-fx-padding: 8;"/>
+                    <Button text="Rechercher" onAction="#rechercherClient"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Nouveau Client" onAction="#nouveauClient"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                </HBox>
+
+                <!-- Tableau des clients -->
+                <TableView fx:id="tableClients" VBox.vgrow="ALWAYS" style="-fx-background-radius: 5;">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colNom" text="Nom" prefWidth="120"/>
+                        <TableColumn fx:id="colPrenom" text="Prénom" prefWidth="120"/>
+                        <TableColumn fx:id="colTelephone" text="Téléphone" prefWidth="120"/>
+                        <TableColumn fx:id="colEmail" text="Email" prefWidth="180"/>
+                        <TableColumn fx:id="colActions" text="Actions" prefWidth="150"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="Aucun client trouvé"/>
+                    </placeholder>
+                </TableView>
+
+                <!-- Pagination -->
+                <HBox alignment="CENTER" spacing="10">
+                    <Button text="◀ Précédent" onAction="#pagePrecedente"
+                            style="-fx-background-color: #ecf0f1; -fx-padding: 5 10;"/>
+                    <Label fx:id="labelPage" text="Page 1"/>
+                    <Button text="Suivant ▶" onAction="#pageSuivante"
+                            style="-fx-background-color: #ecf0f1; -fx-padding: 5 10;"/>
+                </HBox>
+            </VBox>
+
+            <!-- Partie droite - Formulaire -->
+            <VBox spacing="15" prefWidth="350" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label fx:id="formTitle" text="Détails du Client" style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+                <Separator/>
+
+                <VBox spacing="10">
+                    <Label text="ID"/>
+                    <TextField fx:id="fieldId" promptText="Auto-généré" editable="false"
+                               style="-fx-background-color: #ecf0f1;"/>
+
+                    <Label text="Nom *"/>
+                    <TextField fx:id="fieldNom" promptText="Entrez le nom"/>
+
+                    <Label text="Prénom *"/>
+                    <TextField fx:id="fieldPrenom" promptText="Entrez le prénom"/>
+
+                    <Label text="Téléphone *"/>
+                    <TextField fx:id="fieldTelephone" promptText="Entrez le téléphone"/>
+
+                    <Label text="Email"/>
+                    <TextField fx:id="fieldEmail" promptText="Entrez l'email"/>
+                </VBox>
+
+                <Separator/>
+
+                <!-- Boutons d'action -->
+                <HBox spacing="10" alignment="CENTER">
+                    <Button fx:id="btnSave" text="💾 Enregistrer" onAction="#enregistrerClient"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                    <Button fx:id="btnUpdate" text="✏️ Modifier" onAction="#modifierClient"
+                            style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"
+                            visible="false"/>
+                    <Button fx:id="btnDelete" text="🗑️ Supprimer" onAction="#supprimerClient"
+                            style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"
+                            visible="false"/>
+                    <Button text="🔄 Annuler" onAction="#annulerFormulaire"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                </HBox>
+
+                <!-- Message de statut -->
+                <Label fx:id="statusLabel" text="" style="-fx-text-fill: #27ae60;"/>
+            </VBox>
+        </HBox>
+    </center>
+
+</BorderPane>

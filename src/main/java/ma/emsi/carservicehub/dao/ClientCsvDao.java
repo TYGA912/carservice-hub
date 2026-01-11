@@ -1,4 +1,4 @@
-package ma.emsi.carservicehub.dao;
+﻿package ma.emsi.carservicehub.dao;
 
 import ma.emsi.carservicehub.models.Client;
 
@@ -6,17 +6,30 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class ClientCsvDao {
 
-    private final Path fichier = Paths.get("src/main/resources/clients.csv");
+    private final Path fichier = Paths.get("src/main/resources/ma/emsi/carservicehub/clients.csv");
 
-    // 🔹 LECTURE CSV
+    // LECTURE CSV
     public List<Client> chargerClients() {
+        // Creer le fichier s'il n'existe pas
+        if (!Files.exists(fichier)) {
+            try {
+                Files.createDirectories(fichier.getParent());
+                Files.createFile(fichier);
+                return new ArrayList<>();
+            } catch (IOException e) {
+                throw new RuntimeException("Impossible de creer le fichier clients.csv", e);
+            }
+        }
+
         try (java.util.stream.Stream<String> lignes = Files.lines(fichier)) {
             return lignes
+                    .filter(ligne -> !ligne.trim().isEmpty())
                     .map(ligne -> ligne.split(";"))
                     .map(data -> new Client(
                             Integer.parseInt(data[0]),
@@ -31,7 +44,7 @@ public class ClientCsvDao {
         }
     }
 
-    // 🔹 ÉCRITURE CSV (MÉTHODE MANQUANTE)
+    // ECRITURE CSV
     public void sauvegarderClients(List<Client> clients) {
 
         List<String> lignes = clients.stream()
@@ -40,13 +53,13 @@ public class ClientCsvDao {
                         c.getPrenom() + ";" +
                         c.getTelephone() + ";" +
                         c.getEmail())
-                .collect(Collectors.toList()); // ⬅ OBLIGATOIRE
+                .collect(Collectors.toList());
 
         try {
-            Files.write(fichier, lignes); // ⬅ Files.write veut une List<String>
+            Files.createDirectories(fichier.getParent());
+            Files.write(fichier, lignes);
         } catch (IOException e) {
-            throw new RuntimeException("Erreur lors de l’écriture du fichier CSV", e);
+            throw new RuntimeException("Erreur lors de l'ecriture du fichier CSV", e);
         }
     }
 }
-

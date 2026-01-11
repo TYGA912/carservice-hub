@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ma.emsi.carservicehub.controllers.VehiculeController"
+            style="-fx-background-color: #f5f5f5;">
+
+    <!-- Header avec titre et bouton retour -->
+    <top>
+        <VBox style="-fx-background-color: #27ae60; -fx-padding: 20;">
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <Button text="← Retour" onAction="#retourAccueil"
+                        style="-fx-background-color: white; -fx-text-fill: #27ae60; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                <Label text="🚙 Gestion des Véhicules" style="-fx-text-fill: white;">
+                    <font>
+                        <Font size="24" name="System Bold"/>
+                    </font>
+                </Label>
+            </HBox>
+        </VBox>
+    </top>
+
+    <!-- Centre - Contenu principal -->
+    <center>
+        <HBox spacing="20">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <!-- Partie gauche - Liste des véhicules -->
+            <VBox spacing="15" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label text="Liste des Véhicules" style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+                <!-- Barre de recherche et filtres -->
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <TextField fx:id="searchField" promptText="🔍 Rechercher..."
+                               prefWidth="200" style="-fx-padding: 8;"/>
+                    <ComboBox fx:id="comboTypeFiltre" promptText="Type" prefWidth="120"/>
+                    <Button text="Rechercher" onAction="#rechercherVehicule"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Nouveau Véhicule" onAction="#nouveauVehicule"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                </HBox>
+
+                <!-- Tableau des véhicules -->
+                <TableView fx:id="tableVehicules" VBox.vgrow="ALWAYS" style="-fx-background-radius: 5;">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colType" text="Type" prefWidth="80"/>
+                        <TableColumn fx:id="colImmatriculation" text="Immatriculation" prefWidth="120"/>
+                        <TableColumn fx:id="colMarque" text="Marque" prefWidth="100"/>
+                        <TableColumn fx:id="colModele" text="Modèle" prefWidth="100"/>
+                        <TableColumn fx:id="colAnnee" text="Année" prefWidth="70"/>
+                        <TableColumn fx:id="colKilometrage" text="Km" prefWidth="80"/>
+                        <TableColumn fx:id="colEtat" text="État" prefWidth="100"/>
+                        <TableColumn fx:id="colActions" text="Actions" prefWidth="120"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="Aucun véhicule trouvé"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+
+            <!-- Partie droite - Formulaire -->
+            <VBox spacing="15" prefWidth="350" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label fx:id="formTitle" text="Détails du Véhicule" style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+                <Separator/>
+
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+                    <VBox spacing="10">
+                        <Label text="ID"/>
+                        <TextField fx:id="fieldId" promptText="Auto-généré" editable="false"
+                                   style="-fx-background-color: #ecf0f1;"/>
+
+                        <Label text="Type de véhicule *"/>
+                        <ComboBox fx:id="comboType" promptText="Sélectionner un type" prefWidth="300">
+                            <items>
+                                <javafx.collections.FXCollections fx:factory="observableArrayList">
+                                    <String fx:value="Voiture"/>
+                                    <String fx:value="Moto"/>
+                                    <String fx:value="Camion"/>
+                                </javafx.collections.FXCollections>
+                            </items>
+                        </ComboBox>
+
+                        <Label text="Immatriculation *"/>
+                        <TextField fx:id="fieldImmatriculation" promptText="Ex: 12345-A-67"/>
+
+                        <Label text="Marque *"/>
+                        <TextField fx:id="fieldMarque" promptText="Ex: Renault, Peugeot..."/>
+
+                        <Label text="Modèle *"/>
+                        <TextField fx:id="fieldModele" promptText="Ex: Clio, 308..."/>
+
+                        <Label text="Année *"/>
+                        <TextField fx:id="fieldAnnee" promptText="Ex: 2020"/>
+
+                        <Label text="Kilométrage"/>
+                        <TextField fx:id="fieldKilometrage" promptText="Ex: 50000"/>
+
+                        <Label text="État"/>
+                        <ComboBox fx:id="comboEtat" promptText="Sélectionner l'état" prefWidth="300">
+                            <items>
+                                <javafx.collections.FXCollections fx:factory="observableArrayList">
+                                    <String fx:value="Neuf"/>
+                                    <String fx:value="Bon état"/>
+                                    <String fx:value="Usé"/>
+                                    <String fx:value="En réparation"/>
+                                </javafx.collections.FXCollections>
+                            </items>
+                        </ComboBox>
+                    </VBox>
+                </ScrollPane>
+
+                <Separator/>
+
+                <!-- Boutons d'action -->
+                <HBox spacing="10" alignment="CENTER">
+                    <Button fx:id="btnSave" text="💾 Enregistrer" onAction="#enregistrerVehicule"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                    <Button fx:id="btnUpdate" text="✏️ Modifier" onAction="#modifierVehicule"
+                            style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"
+                            visible="false"/>
+                    <Button fx:id="btnDelete" text="🗑️ Supprimer" onAction="#supprimerVehicule"
+                            style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"
+                            visible="false"/>
+                    <Button text="🔄 Annuler" onAction="#annulerFormulaire"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                </HBox>
+
+                <!-- Message de statut -->
+                <Label fx:id="statusLabel" text="" style="-fx-text-fill: #27ae60;"/>
+            </VBox>
+        </HBox>
+    </center>
+
+</BorderPane>

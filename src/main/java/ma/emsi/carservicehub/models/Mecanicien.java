@@ -36,4 +36,30 @@ public class Mecanicien {
     public double getTarifHoraire() {
         return tarifHoraire;
     }
+
+    // === SETTERS ===
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
+    public void setSpecialite(String specialite) {
+        this.specialite = specialite;
+    }
+
+    public void setTarifHoraire(double tarifHoraire) {
+        this.tarifHoraire = tarifHoraire;
+    }
+
+    @Override
+    public String toString() {
+        return nom + " " + prenom + " - " + specialite;
+    }
 }

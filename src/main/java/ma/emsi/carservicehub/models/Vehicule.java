@@ -49,6 +49,40 @@ public abstract class Vehicule {
         return etat;
     }
 
+    // === SETTERS ===
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setImmatriculation(String immatriculation) {
+        this.immatriculation = immatriculation;
+    }
+
+    public void setMarque(String marque) {
+        this.marque = marque;
+    }
+
+    public void setModele(String modele) {
+        this.modele = modele;
+    }
+
+    public void setAnnee(int annee) {
+        this.annee = annee;
+    }
+
+    public void setKilometrage(int kilometrage) {
+        this.kilometrage = kilometrage;
+    }
+
+    public void setEtat(String etat) {
+        this.etat = etat;
+    }
+
     // Méthode abstraite obligatoire pour les sous-classes
     public abstract String getTypeVehicule();
+
+    @Override
+    public String toString() {
+        return marque + " " + modele + " (" + immatriculation + ")";
+    }
 }
