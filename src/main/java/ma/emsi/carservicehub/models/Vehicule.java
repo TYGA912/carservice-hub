@@ -9,6 +9,9 @@ public abstract class Vehicule {
     protected int annee;
     protected int kilometrage;
     protected String etat;
+    
+    // Association : chaque véhicule appartient à un client
+    protected Client client;
 
     public Vehicule(int id, String immatriculation, String marque, String modele,
                     int annee, int kilometrage, String etat) {
@@ -19,6 +22,18 @@ public abstract class Vehicule {
         this.annee = annee;
         this.kilometrage = kilometrage;
         this.etat = etat;
+    }
+
+    public Vehicule(int id, String immatriculation, String marque, String modele,
+                    int annee, int kilometrage, String etat, Client client) {
+        this.id = id;
+        this.immatriculation = immatriculation;
+        this.marque = marque;
+        this.modele = modele;
+        this.annee = annee;
+        this.kilometrage = kilometrage;
+        this.etat = etat;
+        this.client = client;
     }
 
     public int getId() {
@@ -76,6 +91,14 @@ public abstract class Vehicule {
 
     public void setEtat(String etat) {
         this.etat = etat;
+    }
+
+    public Client getClient() {
+        return client;
+    }
+
+    public void setClient(Client client) {
+        this.client = client;
     }
 
     // Méthode abstraite obligatoire pour les sous-classes

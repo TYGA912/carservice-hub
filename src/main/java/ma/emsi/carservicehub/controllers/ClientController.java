@@ -7,11 +7,15 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
-import ma.emsi.carservicehub.dao.ClientCsvDao;
+import javafx.stage.Stage;
 import ma.emsi.carservicehub.models.Client;
+import ma.emsi.carservicehub.models.Vehicule;
 import ma.emsi.carservicehub.services.ClientService;
+import ma.emsi.carservicehub.services.VehiculeService;
 import ma.emsi.carservicehub.services.impl.ClientServiceImpl;
+import ma.emsi.carservicehub.services.impl.VehiculeServiceImpl;
 import ma.emsi.carservicehub.utils.SceneManager;
+import ma.emsi.carservicehub.utils.ExportHelper;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -37,6 +41,7 @@ public class ClientController {
     @FXML private TextField fieldPrenom;
     @FXML private TextField fieldTelephone;
     @FXML private TextField fieldEmail;
+    @FXML private ListView<Vehicule> listVehicules;
 
     @FXML private Label formTitle;
     @FXML private Label statusLabel;
@@ -47,9 +52,10 @@ public class ClientController {
     @FXML private Button btnDelete;
 
     // === Services et données ===
-    private final ClientCsvDao clientDao = new ClientCsvDao();
     private final ClientService clientService = new ClientServiceImpl();
+    private final VehiculeService vehiculeService = new VehiculeServiceImpl();
     private ObservableList<Client> clientsList = FXCollections.observableArrayList();
+    private ObservableList<Vehicule> vehiculesList = FXCollections.observableArrayList();
     private Client clientSelectionne = null;
 
     // Pagination
@@ -85,18 +91,23 @@ public class ClientController {
     private void configurerColonnes() {
         colId.setCellValueFactory(cellData -> 
                 new SimpleIntegerProperty(cellData.getValue().getId()).asObject());
+        colId.setSortable(true);
         
         colNom.setCellValueFactory(cellData -> 
                 new SimpleStringProperty(cellData.getValue().getNom()));
+        colNom.setSortable(true);
         
         colPrenom.setCellValueFactory(cellData -> 
                 new SimpleStringProperty(cellData.getValue().getPrenom()));
+        colPrenom.setSortable(true);
         
         colTelephone.setCellValueFactory(cellData -> 
                 new SimpleStringProperty(cellData.getValue().getTelephone()));
+        colTelephone.setSortable(true);
         
         colEmail.setCellValueFactory(cellData -> 
                 new SimpleStringProperty(cellData.getValue().getEmail()));
+        colEmail.setSortable(true);
 
         // Colonne d'actions avec boutons
         colActions.setCellFactory(param -> new TableCell<>() {
@@ -135,18 +146,19 @@ public class ClientController {
     }
 
     /**
-     * Charge les données depuis le DAO CSV
+     * Charge les données depuis le Service
      */
     private void chargerDonnees() {
         try {
-            List<Client> clients = clientDao.chargerClients();
+            List<Client> clients = clientService.lister();
             clientsList.clear();
             clientsList.addAll(clients);
-            
-            // Charger aussi dans le service
-            clients.forEach(clientService::ajouter);
-            
             tableClients.setItems(clientsList);
+            
+            // Charger aussi les véhicules pour l'association
+            vehiculesList.clear();
+            vehiculesList.addAll(vehiculeService.lister());
+            
             afficherStatus("✅ " + clients.size() + " client(s) chargé(s)", false);
         } catch (Exception e) {
             afficherStatus("❌ Erreur lors du chargement: " + e.getMessage(), true);
@@ -163,6 +175,12 @@ public class ClientController {
         fieldPrenom.setText(client.getPrenom());
         fieldTelephone.setText(client.getTelephone());
         fieldEmail.setText(client.getEmail());
+        
+        // Afficher les véhicules associés
+        List<Vehicule> vehiculesClient = vehiculesList.stream()
+                .filter(v -> v.getClient() != null && v.getClient().getId() == client.getId())
+                .collect(Collectors.toList());
+        listVehicules.setItems(FXCollections.observableArrayList(vehiculesClient));
         
         formTitle.setText("Détails du Client");
         btnSave.setVisible(false);
@@ -189,10 +207,14 @@ public class ClientController {
 
         alert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
-                clientsList.remove(client);
-                sauvegarderDonnees();
-                annulerFormulaire();
-                afficherStatus("✅ Client supprimé avec succès", false);
+                try {
+                    clientService.supprimer(client.getId());
+                    chargerDonnees(); // Recharger depuis le service
+                    annulerFormulaire();
+                    afficherStatus("✅ Client supprimé avec succès", false);
+                } catch (Exception e) {
+                    afficherStatus("❌ Erreur lors de la suppression: " + e.getMessage(), true);
+                }
             }
         });
     }
@@ -210,6 +232,7 @@ public class ClientController {
         
         if (recherche.isEmpty()) {
             tableClients.setItems(clientsList);
+            afficherStatus("✅ Tous les clients affichés", false);
             return;
         }
 
@@ -222,6 +245,31 @@ public class ClientController {
 
         tableClients.setItems(FXCollections.observableArrayList(resultats));
         afficherStatus("🔍 " + resultats.size() + " résultat(s) trouvé(s)", false);
+    }
+
+    @FXML
+    private void effacerFiltre() {
+        searchField.clear();
+        tableClients.setItems(clientsList);
+        afficherStatus("✅ Filtre effacé", false);
+    }
+
+    @FXML
+    private void exporterCSV() {
+        Stage stage = (Stage) tableClients.getScene().getWindow();
+        String[] headers = {"ID", "Nom", "Prénom", "Téléphone", "Email"};
+        boolean success = ExportHelper.exportToCSV(stage, tableClients, 
+                ExportHelper.generateFilename("clients"), headers, 
+                client -> new String[]{
+                        String.valueOf(client.getId()),
+                        client.getNom(),
+                        client.getPrenom(),
+                        client.getTelephone(),
+                        client.getEmail()
+                });
+        if (success) {
+            afficherStatus("✅ Données exportées avec succès", false);
+        }
     }
 
     @FXML
@@ -247,18 +295,26 @@ public class ClientController {
             return;
         }
 
-        Client nouveauClient = new Client(
-                Integer.parseInt(fieldId.getText()),
-                fieldNom.getText().trim(),
-                fieldPrenom.getText().trim(),
-                fieldTelephone.getText().trim(),
-                fieldEmail.getText().trim()
-        );
+        try {
+            Client nouveauClient = new Client(
+                    Integer.parseInt(fieldId.getText()),
+                    fieldNom.getText().trim(),
+                    fieldPrenom.getText().trim(),
+                    fieldTelephone.getText().trim(),
+                    fieldEmail.getText().trim()
+            );
 
-        clientsList.add(nouveauClient);
-        sauvegarderDonnees();
-        annulerFormulaire();
-        afficherStatus("✅ Client ajouté avec succès", false);
+            clientService.ajouter(nouveauClient);
+            chargerDonnees(); // Recharger depuis le service
+            annulerFormulaire();
+            afficherStatus("✅ Client ajouté avec succès", false);
+        } catch (NumberFormatException e) {
+            afficherStatus("❌ ID invalide", true);
+        } catch (Exception e) {
+            afficherStatus("❌ Erreur lors de l'ajout: " + e.getMessage(), true);
+            System.err.println("Erreur lors de l'ajout du client: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @FXML
@@ -267,14 +323,20 @@ public class ClientController {
             return;
         }
 
-        clientSelectionne.setNom(fieldNom.getText().trim());
-        clientSelectionne.setPrenom(fieldPrenom.getText().trim());
-        clientSelectionne.setTelephone(fieldTelephone.getText().trim());
-        clientSelectionne.setEmail(fieldEmail.getText().trim());
+        try {
+            clientSelectionne.setNom(fieldNom.getText().trim());
+            clientSelectionne.setPrenom(fieldPrenom.getText().trim());
+            clientSelectionne.setTelephone(fieldTelephone.getText().trim());
+            clientSelectionne.setEmail(fieldEmail.getText().trim());
 
-        tableClients.refresh();
-        sauvegarderDonnees();
-        afficherStatus("✅ Client modifié avec succès", false);
+            clientService.modifier(clientSelectionne);
+            chargerDonnees(); // Recharger depuis le service
+            afficherStatus("✅ Client modifié avec succès", false);
+        } catch (Exception e) {
+            afficherStatus("❌ Erreur lors de la modification: " + e.getMessage(), true);
+            System.err.println("Erreur lors de la modification du client: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @FXML
@@ -292,6 +354,7 @@ public class ClientController {
         fieldPrenom.clear();
         fieldTelephone.clear();
         fieldEmail.clear();
+        listVehicules.setItems(FXCollections.observableArrayList());
         
         formTitle.setText("Détails du Client");
         btnSave.setVisible(true);
@@ -331,6 +394,17 @@ public class ClientController {
         }
         if (fieldTelephone.getText().trim().isEmpty()) {
             erreurs.append("- Le téléphone est obligatoire\n");
+        } else {
+            // Validation format téléphone (format flexible)
+            String telephone = fieldTelephone.getText().trim();
+            if (!telephone.matches("^[0-9+\\s()-]{8,15}$")) {
+                erreurs.append("- Format téléphone invalide (8-15 chiffres, ex: 0612345678)\n");
+            }
+        }
+        // Validation email si fourni
+        String email = fieldEmail.getText().trim();
+        if (!email.isEmpty() && !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            erreurs.append("- Format email invalide (ex: exemple@email.com)\n");
         }
 
         if (erreurs.length() > 0) {
@@ -345,13 +419,6 @@ public class ClientController {
         return true;
     }
 
-    private void sauvegarderDonnees() {
-        try {
-            clientDao.sauvegarderClients(clientsList);
-        } catch (Exception e) {
-            afficherStatus("❌ Erreur lors de la sauvegarde: " + e.getMessage(), true);
-        }
-    }
 
     private void afficherStatus(String message, boolean isError) {
         statusLabel.setText(message);

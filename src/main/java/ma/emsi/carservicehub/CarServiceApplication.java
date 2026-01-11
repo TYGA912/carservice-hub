@@ -1,8 +1,6 @@
 package ma.emsi.carservicehub;
 
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 import ma.emsi.carservicehub.utils.SceneManager;
 
@@ -13,8 +11,12 @@ public class CarServiceApplication extends Application {
         // Initialiser le SceneManager avec le stage principal
         SceneManager.getInstance().setPrimaryStage(stage);
         
-        // Naviguer vers la page d'accueil
-        SceneManager.getInstance().navigateTo("accueil");
+        // Configuration de la fenêtre principale
+        stage.setResizable(true);
+        // Note: Le mode maximisé sera géré dans SceneManager selon la scène
+        
+        // Naviguer vers la page de connexion
+        SceneManager.getInstance().navigateTo("login");
         
         stage.show();
     }

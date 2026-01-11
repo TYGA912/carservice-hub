@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ma.emsi.carservicehub.controllers.RendezVousController"
+            style="-fx-background-color: #f5f5f5;">
+
+    <!-- Header -->
+    <top>
+        <VBox style="-fx-background-color: #9b59b6; -fx-padding: 20;">
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <Button text="← Retour" onAction="#retourAccueil"
+                        style="-fx-background-color: white; -fx-text-fill: #9b59b6; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                <Label text="📅 Gestion des Rendez-vous" style="-fx-text-fill: white;">
+                    <font>
+                        <Font size="24" name="System Bold"/>
+                    </font>
+                </Label>
+            </HBox>
+        </VBox>
+    </top>
+
+    <!-- Centre -->
+    <center>
+        <HBox spacing="20">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <!-- Partie gauche - Liste -->
+            <VBox spacing="15" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label text="Liste des Rendez-vous" style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+                <!-- Barre de recherche -->
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <TextField fx:id="searchField" promptText="🔍 Rechercher..."
+                               prefWidth="250" style="-fx-padding: 8;"/>
+                    <ComboBox fx:id="comboStatusFiltre" promptText="Statut" prefWidth="120"/>
+                    <Button text="Filtrer à venir" onAction="#filtrerAVenir"
+                            style="-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Button text="Rechercher" onAction="#rechercherRendezVous"
+                            style="-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Button text="Effacer" onAction="#effacerFiltre"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Nouveau Rendez-vous" onAction="#nouveauRendezVous"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                </HBox>
+
+                <!-- Tableau -->
+                <TableView fx:id="tableRendezVous" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colDateTime" text="Date/Heure" prefWidth="150"/>
+                        <TableColumn fx:id="colClient" text="Client" prefWidth="120"/>
+                        <TableColumn fx:id="colVehicule" text="Véhicule" prefWidth="120"/>
+                        <TableColumn fx:id="colDuration" text="Durée (min)" prefWidth="80"/>
+                        <TableColumn fx:id="colStatus" text="Statut" prefWidth="100"/>
+                        <TableColumn fx:id="colActions" text="Actions" prefWidth="120"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="Aucun rendez-vous trouvé"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+
+            <!-- Partie droite - Formulaire -->
+            <VBox spacing="15" prefWidth="400" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label fx:id="formTitle" text="Détails du Rendez-vous" style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+                <Separator/>
+
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+                    <VBox spacing="10">
+                        <Label text="ID"/>
+                        <TextField fx:id="fieldId" promptText="Auto-généré" editable="false"
+                                   style="-fx-background-color: #ecf0f1;"/>
+
+                        <Label text="Date et Heure *"/>
+                        <DatePicker fx:id="datePicker" prefWidth="350"/>
+                        <HBox spacing="10">
+                            <Label text="Heure:"/>
+                            <Spinner fx:id="spinnerHeure" prefWidth="80" editable="true">
+                                <valueFactory>
+                                    <SpinnerValueFactory.IntegerSpinnerValueFactory min="0" max="23" initialValue="9"/>
+                                </valueFactory>
+                            </Spinner>
+                            <Label text="Minute:"/>
+                            <Spinner fx:id="spinnerMinute" prefWidth="80" editable="true">
+                                <valueFactory>
+                                    <SpinnerValueFactory.IntegerSpinnerValueFactory min="0" max="59" initialValue="0"/>
+                                </valueFactory>
+                            </Spinner>
+                        </HBox>
+
+                        <Label text="Durée (minutes) *"/>
+                        <TextField fx:id="fieldDuration" promptText="Ex: 60"/>
+
+                        <Label text="Client *"/>
+                        <ComboBox fx:id="comboClient" promptText="Sélectionner un client" prefWidth="350"/>
+
+                        <Label text="Véhicule *"/>
+                        <ComboBox fx:id="comboVehicule" promptText="Sélectionner un véhicule" prefWidth="350"/>
+
+                        <Label text="Statut *"/>
+                        <ComboBox fx:id="comboStatus" promptText="Sélectionner le statut" prefWidth="350"/>
+
+                        <Label text="Description"/>
+                        <TextArea fx:id="fieldDescription" promptText="Description du rendez-vous..."
+                                  prefRowCount="3" wrapText="true"/>
+                    </VBox>
+                </ScrollPane>
+
+                <Separator/>
+
+                <!-- Boutons -->
+                <HBox spacing="10" alignment="CENTER">
+                    <Button fx:id="btnSave" text="💾 Enregistrer" onAction="#enregistrerRendezVous"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                    <Button fx:id="btnUpdate" text="✏️ Modifier" onAction="#modifierRendezVous"
+                            style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"
+                            visible="false"/>
+                    <Button fx:id="btnDelete" text="🗑️ Supprimer" onAction="#supprimerRendezVous"
+                            style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"
+                            visible="false"/>
+                    <Button text="🔄 Annuler" onAction="#annulerFormulaire"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                </HBox>
+
+                <Label fx:id="statusLabel" text="" style="-fx-text-fill: #27ae60;"/>
+            </VBox>
+        </HBox>
+    </center>
+
+</BorderPane>

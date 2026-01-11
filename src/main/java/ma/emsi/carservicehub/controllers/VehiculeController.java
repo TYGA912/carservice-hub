@@ -7,12 +7,15 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
-import ma.emsi.carservicehub.dao.VehiculeCsvDao;
 import ma.emsi.carservicehub.models.*;
+import ma.emsi.carservicehub.services.VehiculeService;
+import ma.emsi.carservicehub.services.impl.VehiculeServiceImpl;
 import ma.emsi.carservicehub.utils.SceneManager;
+import ma.emsi.carservicehub.utils.ExportHelper;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import javafx.stage.Stage;
 
 /**
  * Contrôleur pour la gestion des véhicules.
@@ -45,15 +48,20 @@ public class VehiculeController {
 
     @FXML private Label formTitle;
     @FXML private Label statusLabel;
+    @FXML private Label labelPage;
 
     @FXML private Button btnSave;
     @FXML private Button btnUpdate;
     @FXML private Button btnDelete;
 
     // === Services et données ===
-    private final VehiculeCsvDao vehiculeDao = new VehiculeCsvDao();
+    private final VehiculeService vehiculeService = new VehiculeServiceImpl();
     private ObservableList<Vehicule> vehiculesList = FXCollections.observableArrayList();
     private Vehicule vehiculeSelectionne = null;
+
+    // Pagination
+    private int currentPage = 1;
+    private final int pageSize = 10;
 
     /**
      * Initialisation du contrôleur
@@ -65,12 +73,19 @@ public class VehiculeController {
         // Initialiser les ComboBox de filtre
         comboTypeFiltre.setItems(FXCollections.observableArrayList("Tous", "Voiture", "Moto", "Camion"));
         comboTypeFiltre.setValue("Tous");
+        
+        // Initialiser les ComboBox du formulaire
+        comboType.setItems(FXCollections.observableArrayList("Voiture", "Moto", "Camion"));
+        comboEtat.setItems(FXCollections.observableArrayList("Neuf", "Bon état", "Usé", "En réparation"));
 
         // Configuration des colonnes du tableau
         configurerColonnes();
 
         // Charger les données depuis le CSV
         chargerDonnees();
+
+        // Initialiser la pagination
+        labelPage.setText("Page " + currentPage);
 
         // Listener pour la sélection
         tableVehicules.getSelectionModel().selectedItemProperty().addListener(
@@ -88,27 +103,35 @@ public class VehiculeController {
     private void configurerColonnes() {
         colId.setCellValueFactory(cellData ->
                 new SimpleIntegerProperty(cellData.getValue().getId()).asObject());
+        colId.setSortable(true);
 
         colType.setCellValueFactory(cellData ->
                 new SimpleStringProperty(cellData.getValue().getTypeVehicule()));
+        colType.setSortable(true);
 
         colImmatriculation.setCellValueFactory(cellData ->
                 new SimpleStringProperty(cellData.getValue().getImmatriculation()));
+        colImmatriculation.setSortable(true);
 
         colMarque.setCellValueFactory(cellData ->
                 new SimpleStringProperty(cellData.getValue().getMarque()));
+        colMarque.setSortable(true);
 
         colModele.setCellValueFactory(cellData ->
                 new SimpleStringProperty(cellData.getValue().getModele()));
+        colModele.setSortable(true);
 
         colAnnee.setCellValueFactory(cellData ->
                 new SimpleIntegerProperty(cellData.getValue().getAnnee()).asObject());
+        colAnnee.setSortable(true);
 
         colKilometrage.setCellValueFactory(cellData ->
                 new SimpleIntegerProperty(cellData.getValue().getKilometrage()).asObject());
+        colKilometrage.setSortable(true);
 
         colEtat.setCellValueFactory(cellData ->
                 new SimpleStringProperty(cellData.getValue().getEtat()));
+        colEtat.setSortable(true);
 
         // Colonne d'actions avec boutons
         colActions.setCellFactory(param -> new TableCell<>() {
@@ -140,11 +163,11 @@ public class VehiculeController {
     }
 
     /**
-     * Charge les données depuis le DAO CSV
+     * Charge les données depuis le Service
      */
     private void chargerDonnees() {
         try {
-            List<Vehicule> vehicules = vehiculeDao.chargerVehicules();
+            List<Vehicule> vehicules = vehiculeService.lister();
             vehiculesList.clear();
             vehiculesList.addAll(vehicules);
             tableVehicules.setItems(vehiculesList);
@@ -193,10 +216,14 @@ public class VehiculeController {
 
         alert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
-                vehiculesList.remove(vehicule);
-                sauvegarderDonnees();
-                annulerFormulaire();
-                afficherStatus("✅ Véhicule supprimé avec succès", false);
+                try {
+                    vehiculeService.supprimer(vehicule.getId());
+                    chargerDonnees(); // Recharger depuis le service
+                    annulerFormulaire();
+                    afficherStatus("✅ Véhicule supprimé avec succès", false);
+                } catch (Exception e) {
+                    afficherStatus("❌ Erreur lors de la suppression: " + e.getMessage(), true);
+                }
             }
         });
     }
@@ -215,7 +242,7 @@ public class VehiculeController {
 
         List<Vehicule> resultats = vehiculesList.stream()
                 .filter(v -> {
-                    boolean matchType = typeFiltre.equals("Tous") || v.getTypeVehicule().equals(typeFiltre);
+                    boolean matchType = typeFiltre == null || typeFiltre.equals("Tous") || v.getTypeVehicule().equals(typeFiltre);
                     boolean matchRecherche = recherche.isEmpty() ||
                             v.getMarque().toLowerCase().contains(recherche) ||
                             v.getModele().toLowerCase().contains(recherche) ||
@@ -226,6 +253,35 @@ public class VehiculeController {
 
         tableVehicules.setItems(FXCollections.observableArrayList(resultats));
         afficherStatus("🔍 " + resultats.size() + " résultat(s) trouvé(s)", false);
+    }
+
+    @FXML
+    private void effacerFiltre() {
+        searchField.clear();
+        comboTypeFiltre.setValue("Tous");
+        tableVehicules.setItems(vehiculesList);
+        afficherStatus("✅ Filtre effacé", false);
+    }
+
+    @FXML
+    private void exporterCSV() {
+        Stage stage = (Stage) tableVehicules.getScene().getWindow();
+        String[] headers = {"ID", "Type", "Immatriculation", "Marque", "Modèle", "Année", "Kilométrage", "État"};
+        boolean success = ExportHelper.exportToCSV(stage, tableVehicules,
+                ExportHelper.generateFilename("vehicules"), headers,
+                vehicule -> new String[]{
+                        String.valueOf(vehicule.getId()),
+                        vehicule.getTypeVehicule(),
+                        vehicule.getImmatriculation(),
+                        vehicule.getMarque(),
+                        vehicule.getModele(),
+                        String.valueOf(vehicule.getAnnee()),
+                        String.valueOf(vehicule.getKilometrage()),
+                        vehicule.getEtat()
+                });
+        if (success) {
+            afficherStatus("✅ Données exportées avec succès", false);
+        }
     }
 
     @FXML
@@ -251,12 +307,22 @@ public class VehiculeController {
             return;
         }
 
-        Vehicule nouveauVehicule = creerVehicule();
-        if (nouveauVehicule != null) {
-            vehiculesList.add(nouveauVehicule);
-            sauvegarderDonnees();
-            annulerFormulaire();
-            afficherStatus("✅ Véhicule ajouté avec succès", false);
+        try {
+            Vehicule nouveauVehicule = creerVehicule();
+            if (nouveauVehicule != null) {
+                vehiculeService.ajouter(nouveauVehicule);
+                chargerDonnees(); // Recharger depuis le service
+                annulerFormulaire();
+                afficherStatus("✅ Véhicule ajouté avec succès", false);
+            } else {
+                afficherStatus("❌ Type de véhicule invalide", true);
+            }
+        } catch (NumberFormatException e) {
+            afficherStatus("❌ Erreur de format numérique", true);
+        } catch (Exception e) {
+            afficherStatus("❌ Erreur lors de l'ajout: " + e.getMessage(), true);
+            System.err.println("Erreur lors de l'ajout du véhicule: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -266,16 +332,24 @@ public class VehiculeController {
             return;
         }
 
-        vehiculeSelectionne.setImmatriculation(fieldImmatriculation.getText().trim());
-        vehiculeSelectionne.setMarque(fieldMarque.getText().trim());
-        vehiculeSelectionne.setModele(fieldModele.getText().trim());
-        vehiculeSelectionne.setAnnee(Integer.parseInt(fieldAnnee.getText().trim()));
-        vehiculeSelectionne.setKilometrage(Integer.parseInt(fieldKilometrage.getText().trim()));
-        vehiculeSelectionne.setEtat(comboEtat.getValue());
+        try {
+            vehiculeSelectionne.setImmatriculation(fieldImmatriculation.getText().trim());
+            vehiculeSelectionne.setMarque(fieldMarque.getText().trim());
+            vehiculeSelectionne.setModele(fieldModele.getText().trim());
+            vehiculeSelectionne.setAnnee(Integer.parseInt(fieldAnnee.getText().trim()));
+            vehiculeSelectionne.setKilometrage(Integer.parseInt(fieldKilometrage.getText().trim()));
+            vehiculeSelectionne.setEtat(comboEtat.getValue());
 
-        tableVehicules.refresh();
-        sauvegarderDonnees();
-        afficherStatus("✅ Véhicule modifié avec succès", false);
+            vehiculeService.modifier(vehiculeSelectionne);
+            chargerDonnees(); // Recharger depuis le service
+            afficherStatus("✅ Véhicule modifié avec succès", false);
+        } catch (NumberFormatException e) {
+            afficherStatus("❌ Erreur de format numérique (année ou kilométrage)", true);
+        } catch (Exception e) {
+            afficherStatus("❌ Erreur lors de la modification: " + e.getMessage(), true);
+            System.err.println("Erreur lors de la modification du véhicule: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @FXML
@@ -303,6 +377,23 @@ public class VehiculeController {
         btnDelete.setVisible(false);
 
         tableVehicules.getSelectionModel().clearSelection();
+    }
+
+    @FXML
+    private void pagePrecedente() {
+        if (currentPage > 1) {
+            currentPage--;
+            labelPage.setText("Page " + currentPage);
+        }
+    }
+
+    @FXML
+    private void pageSuivante() {
+        int maxPages = (int) Math.ceil((double) vehiculesList.size() / pageSize);
+        if (currentPage < maxPages) {
+            currentPage++;
+            labelPage.setText("Page " + currentPage);
+        }
     }
 
     // === Méthodes utilitaires ===
@@ -342,6 +433,26 @@ public class VehiculeController {
         }
         if (fieldAnnee.getText().trim().isEmpty()) {
             erreurs.append("- L'année est obligatoire\n");
+        } else {
+            try {
+                int annee = Integer.parseInt(fieldAnnee.getText().trim());
+                int currentYear = java.time.Year.now().getValue();
+                if (annee < 1900 || annee > currentYear + 1) {
+                    erreurs.append("- L'année doit être entre 1900 et " + (currentYear + 1) + "\n");
+                }
+            } catch (NumberFormatException e) {
+                erreurs.append("- L'année doit être un nombre valide\n");
+            }
+        }
+        if (!fieldKilometrage.getText().trim().isEmpty()) {
+            try {
+                int kilometrage = Integer.parseInt(fieldKilometrage.getText().trim());
+                if (kilometrage < 0) {
+                    erreurs.append("- Le kilométrage doit être positif\n");
+                }
+            } catch (NumberFormatException e) {
+                erreurs.append("- Le kilométrage doit être un nombre valide\n");
+            }
         }
 
         if (erreurs.length() > 0) {
@@ -356,13 +467,7 @@ public class VehiculeController {
         return true;
     }
 
-    private void sauvegarderDonnees() {
-        try {
-            vehiculeDao.sauvegarderVehicules(vehiculesList);
-        } catch (Exception e) {
-            afficherStatus("❌ Erreur lors de la sauvegarde: " + e.getMessage(), true);
-        }
-    }
+    // La sauvegarde est gérée automatiquement par le service lors des opérations CRUD
 
     private void afficherStatus(String message, boolean isError) {
         statusLabel.setText(message);

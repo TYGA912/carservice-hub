@@ -1,6 +1,6 @@
 package ma.emsi.carservicehub.utils;
 
-import ma.emsi.carservicehub.dao.ClientCsvDao;
+import ma.emsi.carservicehub.dao.csv.ClientCsvDao;
 import ma.emsi.carservicehub.models.Client;
 
 import java.util.List;

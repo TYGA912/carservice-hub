@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ma.emsi.carservicehub.controllers.FournisseurController"
+            style="-fx-background-color: #f5f5f5;">
+
+    <top>
+        <VBox style="-fx-background-color: #1abc9c; -fx-padding: 20;">
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <Button text="← Retour" onAction="#retourAccueil"
+                        style="-fx-background-color: white; -fx-text-fill: #1abc9c; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                <Label text="🏭 Gestion des Fournisseurs" style="-fx-text-fill: white;">
+                    <font>
+                        <Font size="24" name="System Bold"/>
+                    </font>
+                </Label>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <HBox spacing="20">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <VBox spacing="15" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label text="Liste des Fournisseurs" style="-fx-font-size: 18; -fx-font-weight: bold;"/>
+                <HBox spacing="10">
+                    <TextField fx:id="searchField" promptText="🔍 Rechercher..." prefWidth="300"/>
+                    <Button text="Rechercher" onAction="#rechercherFournisseur"
+                            style="-fx-background-color: #1abc9c; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                    <Button text="Effacer" onAction="#effacerFiltre"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Nouveau Fournisseur" onAction="#nouveauFournisseur"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                </HBox>
+                <TableView fx:id="tableFournisseurs" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colNom" text="Nom" prefWidth="200"/>
+                        <TableColumn fx:id="colTelephone" text="Téléphone" prefWidth="150"/>
+                        <TableColumn fx:id="colReference" text="Référence" prefWidth="150"/>
+                        <TableColumn fx:id="colActions" text="Actions" prefWidth="120"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <VBox spacing="15" prefWidth="350" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label fx:id="formTitle" text="Détails du Fournisseur" style="-fx-font-size: 18; -fx-font-weight: bold;"/>
+                <Separator/>
+                <VBox spacing="10">
+                    <Label text="ID"/>
+                    <TextField fx:id="fieldId" editable="false" style="-fx-background-color: #ecf0f1;"/>
+                    <Label text="Nom *"/>
+                    <TextField fx:id="fieldNom" promptText="Nom du fournisseur"/>
+                    <Label text="Téléphone *"/>
+                    <TextField fx:id="fieldTelephone" promptText="Ex: 0522123456"/>
+                    <Label text="Référence *"/>
+                    <TextField fx:id="fieldReference" promptText="Ex: REF-001"/>
+                </VBox>
+                <Separator/>
+                <HBox spacing="10" alignment="CENTER">
+                    <Button fx:id="btnSave" text="💾 Enregistrer" onAction="#enregistrerFournisseur"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 10 20;"/>
+                    <Button fx:id="btnUpdate" text="✏️ Modifier" onAction="#modifierFournisseur"
+                            style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-padding: 10 20;" visible="false"/>
+                    <Button fx:id="btnDelete" text="🗑️ Supprimer" onAction="#supprimerFournisseur"
+                            style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 10 20;" visible="false"/>
+                    <Button text="🔄 Annuler" onAction="#annulerFormulaire"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 10 20;"/>
+                </HBox>
+                <Label fx:id="statusLabel" text=""/>
+            </VBox>
+        </HBox>
+    </center>
+
+</BorderPane>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ma.emsi.carservicehub.controllers.LoginController"
+            style="-fx-background-color: #ecf0f1;">
+
+    <center>
+        <HBox alignment="CENTER">
+            <VBox alignment="CENTER" spacing="30" style="-fx-padding: 50;" maxWidth="450" HBox.hgrow="NEVER">
+                <!-- Logo/Titre -->
+                <VBox alignment="CENTER" spacing="10">
+                    <Label text="🚗" style="-fx-font-size: 60;"/>
+                    <Label text="CarService Hub" style="-fx-font-size: 32; -fx-font-weight: bold; -fx-text-fill: #2c3e50;">
+                        <font>
+                            <Font name="System Bold"/>
+                        </font>
+                    </Label>
+                    <Label text="Gestion de Garage Automobile" style="-fx-font-size: 14; -fx-text-fill: #7f8c8d;"/>
+                </VBox>
+
+                <!-- Formulaire de connexion -->
+                <VBox spacing="20" alignment="CENTER" style="-fx-background-color: white; -fx-padding: 40; -fx-background-radius: 10; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);" prefWidth="400" maxWidth="450">
+                    <Label text="Connexion" style="-fx-font-size: 24; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+                    <VBox spacing="15" prefWidth="350">
+                        <Label text="Nom d'utilisateur *"/>
+                        <TextField fx:id="usernameField" promptText="Entrez votre nom d'utilisateur" prefWidth="350"/>
+
+                        <Label text="Mot de passe *"/>
+                        <PasswordField fx:id="passwordField" promptText="Entrez votre mot de passe" prefWidth="350"/>
+
+                        <Label fx:id="errorLabel" text="" style="-fx-text-fill: #e74c3c; -fx-wrap-text: true;" visible="false"/>
+                    </VBox>
+
+                    <HBox spacing="10" alignment="CENTER">
+                        <Button text="Se connecter" onAction="#handleLogin"
+                                style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 10 30; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14;"/>
+                        <Button text="Annuler" onAction="#handleCancel"
+                                style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 10 30; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14;"/>
+                    </HBox>
+
+                    <Separator/>
+                    <VBox spacing="5" alignment="CENTER">
+                        <Label text="Comptes de test:" style="-fx-font-size: 11; -fx-text-fill: #7f8c8d;"/>
+                        <Label text="Admin: admin / admin123" style="-fx-font-size: 10; -fx-text-fill: #7f8c8d;"/>
+                        <Label text="Employé: employee / emp123" style="-fx-font-size: 10; -fx-text-fill: #7f8c8d;"/>
+                    </VBox>
+                </VBox>
+            </VBox>
+        </HBox>
+    </center>
+
+</BorderPane>

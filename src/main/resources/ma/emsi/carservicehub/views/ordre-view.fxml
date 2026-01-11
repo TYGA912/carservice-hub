@@ -9,7 +9,7 @@
             fx:controller="ma.emsi.carservicehub.controllers.OrdreReparationController"
             style="-fx-background-color: #f5f5f5;">
 
-    <!-- Header -->
+    <!-- Header avec titre et bouton retour -->
     <top>
         <VBox style="-fx-background-color: #e74c3c; -fx-padding: 20;">
             <HBox alignment="CENTER_LEFT" spacing="20">
@@ -24,16 +24,145 @@
         </VBox>
     </top>
 
-    <!-- Centre -->
+    <!-- Centre - Contenu principal -->
     <center>
-        <VBox alignment="CENTER" spacing="20">
+        <HBox spacing="20">
             <padding>
-                <Insets top="50" right="50" bottom="50" left="50"/>
+                <Insets top="20" right="20" bottom="20" left="20"/>
             </padding>
             
-            <Label text="🚧 Module en cours de développement" style="-fx-font-size: 24; -fx-text-fill: #7f8c8d;"/>
-            <Label text="Cette fonctionnalité sera disponible dans une prochaine version." style="-fx-font-size: 14; -fx-text-fill: #95a5a6;"/>
+            <!-- Partie gauche - Liste des ordres -->
+            <VBox spacing="15" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label text="Liste des Ordres" style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+                <!-- Barre de recherche -->
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <TextField fx:id="searchField" promptText="🔍 Rechercher un ordre..."
+                               prefWidth="300" style="-fx-padding: 8;"/>
+                    <ComboBox fx:id="comboEtatFiltre" promptText="État" prefWidth="120"/>
+                    <Button text="Rechercher" onAction="#rechercherOrdre"
+                            style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Button text="Effacer" onAction="#effacerFiltre"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Button text="📥 Exporter CSV" onAction="#exporterCSV"
+                            style="-fx-background-color: #16a085; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Nouveau Ordre" onAction="#nouveauOrdre"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                </HBox>
+
+                <!-- Tableau des ordres -->
+                <TableView fx:id="tableOrdres" VBox.vgrow="ALWAYS" style="-fx-background-radius: 5;">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colDescription" text="Description" prefWidth="200"/>
+                        <TableColumn fx:id="colClient" text="Client" prefWidth="120"/>
+                        <TableColumn fx:id="colVehicule" text="Véhicule" prefWidth="120"/>
+                        <TableColumn fx:id="colMecanicien" text="Mécanicien" prefWidth="120"/>
+                        <TableColumn fx:id="colEtat" text="État" prefWidth="100"/>
+                        <TableColumn fx:id="colCoutTotal" text="Coût Total" prefWidth="100"/>
+                        <TableColumn fx:id="colActions" text="Actions" prefWidth="120"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="Aucun ordre trouvé"/>
+                    </placeholder>
+                </TableView>
+
+                <!-- Pagination -->
+                <HBox alignment="CENTER" spacing="10">
+                    <Button text="◀ Précédent" onAction="#pagePrecedente"
+                            style="-fx-background-color: #ecf0f1; -fx-padding: 5 10;"/>
+                    <Label fx:id="labelPage" text="Page 1"/>
+                    <Button text="Suivant ▶" onAction="#pageSuivante"
+                            style="-fx-background-color: #ecf0f1; -fx-padding: 5 10;"/>
+                </HBox>
+            </VBox>
+
+            <!-- Partie droite - Formulaire -->
+            <VBox spacing="15" prefWidth="400" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label fx:id="formTitle" text="Détails de l'Ordre" style="-fx-font-size: 18; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+
+                <Separator/>
+
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+                    <VBox spacing="10">
+                        <Label text="ID"/>
+                        <TextField fx:id="fieldId" promptText="Auto-généré" editable="false"
+                                   style="-fx-background-color: #ecf0f1;"/>
+
+                        <Label text="Description *"/>
+                        <TextArea fx:id="fieldDescription" promptText="Description de la réparation..."
+                                  prefRowCount="3" wrapText="true"/>
+
+                        <Label text="Client *"/>
+                        <ComboBox fx:id="comboClient" promptText="Sélectionner un client" prefWidth="350"/>
+
+                        <Label text="Véhicule *"/>
+                        <ComboBox fx:id="comboVehicule" promptText="Sélectionner un véhicule" prefWidth="350"/>
+
+                        <Label text="Mécanicien *"/>
+                        <ComboBox fx:id="comboMecanicien" promptText="Sélectionner un mécanicien" prefWidth="350"/>
+
+                        <Label text="État *"/>
+                        <ComboBox fx:id="comboEtat" promptText="Sélectionner l'état" prefWidth="350"/>
+
+                        <Label text="Heures de travail"/>
+                        <TextField fx:id="fieldHeuresTravail" promptText="Ex: 2.5"/>
+
+                        <!-- Section Pièces -->
+                        <Separator/>
+                        <Label text="Pièces détachées" style="-fx-font-weight: bold;"/>
+                        <HBox spacing="10">
+                            <ComboBox fx:id="comboPiece" promptText="Sélectionner une pièce" HBox.hgrow="ALWAYS"/>
+                            <Button text="+ Ajouter" onAction="#ajouterPiece"
+                                    style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 5 10;"/>
+                        </HBox>
+                        <ListView fx:id="listPieces" prefHeight="100" style="-fx-background-color: #f8f9fa;"/>
+
+                        <!-- Affichage des coûts -->
+                        <Separator/>
+                        <Label text="Coûts" style="-fx-font-weight: bold;"/>
+                        <HBox>
+                            <Label text="Main d'œuvre:"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="labelCoutMainOeuvre" text="0.0 DH" style="-fx-font-weight: bold;"/>
+                        </HBox>
+                        <HBox>
+                            <Label text="Pièces:"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="labelCoutPieces" text="0.0 DH" style="-fx-font-weight: bold;"/>
+                        </HBox>
+                        <HBox>
+                            <Label text="Total:" style="-fx-font-size: 14; -fx-font-weight: bold;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="labelCoutTotal" text="0.0 DH" style="-fx-font-size: 14; -fx-font-weight: bold; -fx-text-fill: #e74c3c;"/>
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+
+                <Separator/>
+
+                <!-- Boutons d'action -->
+                <HBox spacing="10" alignment="CENTER">
+                    <Button fx:id="btnSave" text="💾 Enregistrer" onAction="#enregistrerOrdre"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                    <Button fx:id="btnUpdate" text="✏️ Modifier" onAction="#modifierOrdre"
+                            style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"
+                            visible="false"/>
+                    <Button fx:id="btnDelete" text="🗑️ Supprimer" onAction="#supprimerOrdre"
+                            style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"
+                            visible="false"/>
+                    <Button fx:id="btnGenererFacture" text="🧾 Générer Facture" onAction="#genererFacture"
+                            style="-fx-background-color: #16a085; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"
+                            visible="false"/>
+                    <Button text="🔄 Annuler" onAction="#annulerFormulaire"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                </HBox>
+
+                <!-- Message de statut -->
+                <Label fx:id="statusLabel" text="" style="-fx-text-fill: #27ae60;"/>
         </VBox>
+        </HBox>
     </center>
 
 </BorderPane>

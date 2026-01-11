@@ -41,6 +41,10 @@
                                prefWidth="300" style="-fx-padding: 8;"/>
                     <Button text="Rechercher" onAction="#rechercherClient"
                             style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Button text="Effacer" onAction="#effacerFiltre"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Button text="📥 Exporter CSV" onAction="#exporterCSV"
+                            style="-fx-background-color: #16a085; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button text="+ Nouveau Client" onAction="#nouveauClient"
                             style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
@@ -93,6 +97,10 @@
 
                     <Label text="Email"/>
                     <TextField fx:id="fieldEmail" promptText="Entrez l'email"/>
+
+                    <Separator/>
+                    <Label text="Véhicules associés" style="-fx-font-weight: bold;"/>
+                    <ListView fx:id="listVehicules" prefHeight="100" style="-fx-background-color: #f8f9fa;"/>
                 </VBox>
 
                 <Separator/>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ma.emsi.carservicehub.controllers.FactureController"
+            style="-fx-background-color: #f5f5f5;">
+
+    <top>
+        <VBox style="-fx-background-color: #16a085; -fx-padding: 20;">
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <Button text="← Retour" onAction="#retourAccueil"
+                        style="-fx-background-color: white; -fx-text-fill: #16a085; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                <Label text="🧾 Gestion des Factures" style="-fx-text-fill: white;">
+                    <font>
+                        <Font size="24" name="System Bold"/>
+                    </font>
+                </Label>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <HBox spacing="20">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <VBox spacing="15" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label text="Liste des Factures" style="-fx-font-size: 18; -fx-font-weight: bold;"/>
+                <HBox spacing="10">
+                    <TextField fx:id="searchField" promptText="🔍 Rechercher..." prefWidth="300"/>
+                    <Button text="Rechercher" onAction="#rechercherFacture"
+                            style="-fx-background-color: #16a085; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                    <Button text="Effacer" onAction="#effacerFiltre"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                    <Button text="📥 Exporter CSV" onAction="#exporterCSV"
+                            style="-fx-background-color: #16a085; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="+ Générer depuis Ordre" onAction="#genererDepuisOrdre"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                </HBox>
+                <TableView fx:id="tableFactures" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                        <TableColumn fx:id="colNumero" text="Numéro" prefWidth="150"/>
+                        <TableColumn fx:id="colDate" text="Date" prefWidth="100"/>
+                        <TableColumn fx:id="colOrdre" text="Ordre" prefWidth="80"/>
+                        <TableColumn fx:id="colAmount" text="Montant" prefWidth="100"/>
+                        <TableColumn fx:id="colPaid" text="Payée" prefWidth="80"/>
+                        <TableColumn fx:id="colActions" text="Actions" prefWidth="120"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <VBox spacing="15" prefWidth="400" style="-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10;">
+                <Label fx:id="formTitle" text="Détails de la Facture" style="-fx-font-size: 18; -fx-font-weight: bold;"/>
+                <Separator/>
+                <VBox spacing="10">
+                    <Label text="ID"/>
+                    <TextField fx:id="fieldId" editable="false" style="-fx-background-color: #ecf0f1;"/>
+                    <Label text="Numéro de Facture"/>
+                    <TextField fx:id="fieldNumero" editable="false" style="-fx-background-color: #ecf0f1;"/>
+                    <Label text="Date"/>
+                    <DatePicker fx:id="datePicker" prefWidth="350"/>
+                    <Label text="Montant (DH)"/>
+                    <TextField fx:id="fieldAmount" prefWidth="350"/>
+                    <Label text="Ordre de Réparation"/>
+                    <ComboBox fx:id="comboOrdre" prefWidth="350"/>
+                    <CheckBox fx:id="checkPaid" text="Facture payée"/>
+                </VBox>
+                <Separator/>
+                <HBox spacing="10" alignment="CENTER">
+                    <Button fx:id="btnSave" text="💾 Enregistrer" onAction="#enregistrerFacture"
+                            style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-padding: 10 20;"/>
+                    <Button fx:id="btnUpdate" text="✏️ Modifier" onAction="#modifierFacture"
+                            style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-padding: 10 20;" visible="false"/>
+                    <Button fx:id="btnMarkPaid" text="✓ Marquer Payée" onAction="#marquerPayee"
+                            style="-fx-background-color: #16a085; -fx-text-fill: white; -fx-padding: 10 20;" visible="false"/>
+                    <Button text="🔄 Annuler" onAction="#annulerFormulaire"
+                            style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-padding: 10 20;"/>
+                </HBox>
+                <Label fx:id="statusLabel" text=""/>
+            </VBox>
+        </HBox>
+    </center>
+
+</BorderPane>

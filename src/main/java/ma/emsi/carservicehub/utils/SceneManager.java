@@ -22,10 +22,17 @@ public class SceneManager {
 
     private SceneManager() {
         // Enregistrement des vues disponibles
+        scenes.put("login", "/ma/emsi/carservicehub/views/login-view.fxml");
         scenes.put("accueil", "/ma/emsi/carservicehub/views/home-view.fxml");
         scenes.put("clients", "/ma/emsi/carservicehub/views/client-view.fxml");
         scenes.put("vehicules", "/ma/emsi/carservicehub/views/vehicule-view.fxml");
         scenes.put("ordres", "/ma/emsi/carservicehub/views/ordre-view.fxml");
+        scenes.put("rendezvous", "/ma/emsi/carservicehub/views/rendezvous-view.fxml");
+        scenes.put("factures", "/ma/emsi/carservicehub/views/facture-view.fxml");
+        scenes.put("pieces", "/ma/emsi/carservicehub/views/piece-view.fxml");
+        scenes.put("mecaniciens", "/ma/emsi/carservicehub/views/mecanicien-view.fxml");
+        scenes.put("fournisseurs", "/ma/emsi/carservicehub/views/fournisseur-view.fxml");
+        scenes.put("statistiques", "/ma/emsi/carservicehub/views/statistiques-view.fxml");
     }
 
     /**
@@ -54,7 +61,7 @@ public class SceneManager {
 
     /**
      * Naviguer vers une scène par son nom
-     * @param sceneName Le nom de la scène (accueil, clients, vehicules, ordres)
+     * @param sceneName Le nom de la scène (login, accueil, clients, vehicules, ordres, etc.)
      */
     public void navigateTo(String sceneName) {
         String fxmlPath = scenes.get(sceneName.toLowerCase());
@@ -69,9 +76,26 @@ public class SceneManager {
             );
             Parent root = loader.load();
             
-            Scene scene = new Scene(root, 900, 600);
+            // Ajuster la taille de la fenêtre selon la scène
+            int width = sceneName.equals("login") ? 450 : 1200;
+            int height = sceneName.equals("login") ? 650 : 800;
+            
+            Scene scene = new Scene(root, width, height);
             primaryStage.setScene(scene);
             primaryStage.setTitle("CarService Hub - " + capitalizeFirst(sceneName));
+            primaryStage.setMinWidth(sceneName.equals("login") ? 450 : 1000);
+            primaryStage.setMinHeight(sceneName.equals("login") ? 650 : 600);
+            
+            // Maintenir le mode maximisé sauf pour le login
+            if (sceneName.equals("login")) {
+                primaryStage.setMaximized(false);
+                primaryStage.setWidth(550);
+                primaryStage.setHeight(850);
+            } else {
+                primaryStage.setMaximized(true);
+            }
+            
+            primaryStage.centerOnScreen();
             
         } catch (IOException e) {
             System.err.println("Erreur lors du chargement de la scène : " + sceneName);
@@ -97,9 +121,11 @@ public class SceneManager {
             );
             Parent root = loader.load();
             
-            Scene scene = new Scene(root, 900, 600);
+            Scene scene = new Scene(root, 1200, 800);
             primaryStage.setScene(scene);
             primaryStage.setTitle("CarService Hub - " + capitalizeFirst(sceneName));
+            primaryStage.setMinWidth(1000);
+            primaryStage.setMinHeight(600);
             
             return loader.getController();
             
